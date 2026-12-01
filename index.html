@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // Holographic AI Interface</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron, Rajdhani & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- DOMPurify for safe HTML rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Orbitron', 'sans-serif'],
+                        hud: ['Rajdhani', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#070103',
+                        crimsonDeep: '#120306',
+                        jarvisRed: '#FF1E27',
+                        jarvisGlow: '#FF4D5A',
+                        starkWhite: '#FFFFFF',
+                        cyberBlue: '#1E90FF',
+                        cyberCyan: '#38BDF8',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --red-primary: #FF1E27;
+            --red-glow: #FF4D5A;
+            --blue-accent: #1E90FF;
+            --cyan-glow: #38BDF8;
+            --white-luminous: #FFFFFF;
+            --bg-obsidian: #070103;
+        }
+
+        body {
+            background-color: var(--bg-obsidian);
+            background-image: 
+                radial-gradient(circle at 22% 18%, rgba(30, 144, 255, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 78% 82%, rgba(56, 189, 248, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 50% 45%, rgba(255, 30, 39, 0.16) 0%, rgba(12, 5, 14, 0.94) 55%, #070103 100%);
+            color: #FFFFFF;
+            overflow: hidden;
+        }
+
+        /* Subtle Animated Holographic Perspective Grid & Scanlines (GPU Optimized) */
+        .holo-grid {
+            background-size: 48px 48px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 30, 39, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+            animation: gridDrift 28s linear infinite;
+            will-change: transform;
+            pointer-events: none;
+        }
+
+        @keyframes gridDrift {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(48px, 48px, 0); }
+        }
+
+        .holo-scanlines {
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 2px,
+                rgba(255, 30, 39, 0.035) 3px,
+                rgba(0, 0, 0, 0.22) 4px
+            );
+            pointer-events: none;
+        }
+
+        .holo-vignette {
+            box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.92), inset 0 0 44px rgba(30, 144, 255, 0.12), inset 0 0 36px rgba(255, 30, 39, 0.14);
+            pointer-events: none;
+        }
+
+        /* Chamfered Mechanical HUD Cutouts */
+        .chamfer-lg {
+            clip-path: polygon(
+                0 16px, 16px 0,
+                calc(100% - 16px) 0, 100% 16px,
+                100% calc(100% - 16px), calc(100% - 16px) 100%,
+                16px 100%, 0 calc(100% - 16px)
+            );
+        }
+
+        .chamfer-md {
+            clip-path: polygon(
+                0 10px, 10px 0,
+                calc(100% - 10px) 0, 100% 10px,
+                100% calc(100% - 10px), calc(100% - 10px) 100%,
+                10px 100%, 0 calc(100% - 10px)
+            );
+        }
+
+        .chamfer-sm {
+            clip-path: polygon(
+                0 6px, 6px 0,
+                calc(100% - 6px) 0, 100% 6px,
+                100% calc(100% - 6px), calc(100% - 6px) 100%,
+                6px 100%, 0 calc(100% - 6px)
+            );
+        }
+
+        /* Luminous Holographic HUD Glass Frame */
+        .hud-frame {
+            background: linear-gradient(170deg, rgba(20, 6, 16, 0.78) 0%, rgba(7, 3, 10, 0.9) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 30, 39, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.7);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.45);
+            box-shadow: 
+                0 0 40px rgba(255, 30, 39, 0.22),
+                0 0 24px rgba(30, 144, 255, 0.16),
+                inset 0 0 26px rgba(255, 30, 39, 0.09),
+                inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        /* Extruded 3D Holographic Typography */
+        .text-3d-holo {
+            text-shadow:
+                0 1px 0 #d1d5db,
+                0 2px 0 #9ca3af,
+                0 3px 0 #FF1E27,
+                0 4px 0 #991b1b,
+                0 5px 10px rgba(0, 0, 0, 0.9),
+                0 0 18px rgba(56, 189, 248, 0.75),
+                0 0 32px rgba(255, 30, 39, 0.75);
+        }
+
+        .text-3d-sub {
+            text-shadow:
+                0 1px 0 rgba(15, 23, 42, 0.95),
+                0 2px 0 rgba(30, 144, 255, 0.65),
+                0 0 14px rgba(56, 189, 248, 0.8),
+                0 0 22px rgba(255, 30, 39, 0.55);
+        }
+
+        /* Glowing Text Utilities */
+        .glow-text-white {
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.75), 0 0 24px rgba(56, 189, 248, 0.45), 0 0 28px rgba(255, 30, 39, 0.5);
+        }
+
+        /* Holographic Light Sweep Shimmer */
+        .holo-sweep {
+            position: relative;
+            overflow: hidden;
+        }
+        .holo-sweep::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -140%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(
+                100deg,
+                transparent 10%,
+                rgba(255, 255, 255, 0.1) 48%,
+                rgba(255, 30, 39, 0.16) 52%,
+                transparent 90%
+            );
+            transform: skewX(-22deg);
+            animation: sweepBeam 7s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes sweepBeam {
+            0%, 60% { left: -140%; }
+            100% { left: 190%; }
+        }
+
+        /* J.A.R.V.I.S. Translucent Arc-Reactor Watermark Rotations */
+        @keyframes rotateCW {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes rotateCCW {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        @keyframes corePulse {
+            0%, 100% { transform: scale(1); opacity: 0.75; filter: drop-shadow(0 0 18px #FF1E27); }
+            50% { transform: scale(1.06); opacity: 1; filter: drop-shadow(0 0 32px #FFFFFF); }
+        }
+
+        .reactor-r1 { transform-origin: 150px 150px; animation: rotateCW 32s linear infinite; }
+        .reactor-r2 { transform-origin: 150px 150px; animation: rotateCCW 22s linear infinite; }
+        /* Ultra-Flashy Holographic Shimmer for ANSHDMAURYA & SHIVAMK Credits */
+        @keyframes anshShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes holoPulseGlow {
+            0%, 100% {
+                filter: drop-shadow(0 0 8px rgba(255, 30, 39, 0.95)) drop-shadow(0 0 16px rgba(255, 255, 255, 0.8));
+                transform: scale(1);
+            }
+            50% {
+                filter: drop-shadow(0 0 14px rgba(255, 255, 255, 1)) drop-shadow(0 0 26px rgba(255, 30, 39, 1));
+                transform: scale(1.03);
+            }
+        }
+        .flashy-credit {
+            display: inline-block;
+            background: linear-gradient(90deg, #FF1E27 0%, #FFFFFF 24%, #38BDF8 50%, #FFFFFF 76%, #FF1E27 100%);
+            background-size: 260% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: anshShimmer 2.1s linear infinite, holoPulseGlow 2.4s ease-in-out infinite;
+        }
+
+        /* Ultra-Flashy One-Line Output Container & Text */
+        @keyframes outputBorderPulse {
+            0%, 100% {
+                box-shadow: 0 0 22px rgba(255, 30, 39, 0.55), 0 0 14px rgba(56, 189, 248, 0.35), inset 0 0 18px rgba(255, 30, 39, 0.35), 0 0 4px rgba(255, 255, 255, 0.75);
+                border-color: rgba(255, 77, 90, 0.9);
+            }
+            50% {
+                box-shadow: 0 0 38px rgba(255, 30, 39, 0.85), 0 0 24px rgba(56, 189, 248, 0.65), inset 0 0 28px rgba(255, 255, 255, 0.25), 0 0 12px rgba(255, 255, 255, 0.95);
+                border-color: rgba(56, 189, 248, 0.95);
+            }
+        }
+        .flashy-output-box {
+            background: linear-gradient(115deg, rgba(35, 3, 12, 0.92) 0%, rgba(30, 144, 255, 0.14) 35%, rgba(255, 30, 39, 0.24) 68%, rgba(14, 4, 12, 0.96) 100%);
+            animation: outputBorderPulse 2.2s ease-in-out infinite;
+        }
+        .flashy-output-text {
+            font-weight: 800;
+            text-shadow:
+                0 1px 0 rgba(15, 23, 42, 0.9),
+                0 2px 0 rgba(255, 30, 39, 0.55),
+                0 0 12px rgba(255, 255, 255, 0.85),
+                0 0 22px rgba(56, 189, 248, 0.45),
+                0 0 26px rgba(255, 30, 39, 0.8);
+            letter-spacing: 0.03em;
+        }
+
+        /* Holographic Dissipation Effect (50s Auto-Purge) */
+        .holo-dissipate {
+            opacity: 0 !important;
+            transform: scale(0.96) translateY(-6px);
+            filter: blur(8px) brightness(1.6);
+            transition: opacity 0.85s ease, transform 0.85s ease, filter 0.85s ease;
+            pointer-events: none;
+        }
+
+        /* Laser Scan Bar */
+        @keyframes laserSweep {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+        .laser-scanner {
+            animation: laserSweep 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        /* Live Microphone Acoustic Equalizer Bars */
+        @keyframes micWavePulse {
+            0%, 100% { transform: scaleY(0.28); }
+            50% { transform: scaleY(1); }
+        }
+        .mic-eq-bar {
+            transform-origin: bottom;
+            animation: micWavePulse 0.7s ease-in-out infinite;
+        }
+        .mic-eq-bar.speech-detected {
+            animation-duration: 0.28s;
+            background-color: #FFFFFF !important;
+            box-shadow: 0 0 10px #FFFFFF, 0 0 16px #38BDF8;
+        }
+
+        /* Holographic Side Image Slideshow Animations */
+        @keyframes holoFlickerIn {
+            0% {
+                opacity: 0;
+                transform: scale(1.06) translateX(10px);
+                filter: brightness(2.2) contrast(1.4) drop-shadow(0 0 18px #FF1E27);
+            }
+            45% {
+                opacity: 0.85;
+                filter: brightness(1.4) contrast(1.2);
+            }
+            60% {
+                opacity: 0.45;
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateX(0);
+                filter: brightness(1.08) contrast(1.12) drop-shadow(0 0 14px rgba(255, 30, 39, 0.75));
+            }
+        }
+        @keyframes holoSlideBeam {
+            0% { top: -15%; opacity: 0.9; }
+            100% { top: 115%; opacity: 0.2; }
+        }
+        .holo-slide-active {
+            animation: holoFlickerIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .holo-projector-beam {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 18%;
+            background: linear-gradient(180deg, transparent, rgba(255, 30, 39, 0.38), rgba(255, 255, 255, 0.55), transparent);
+            animation: holoSlideBeam 2.6s linear infinite;
+            pointer-events: none;
+        }
+
+        /* Output Container Holographic Materialization & Energy Scan Animations */
+        @keyframes holoOutputMaterialize {
+            0% {
+                opacity: 0;
+                transform: perspective(900px) rotateX(12deg) translateY(18px) scale(0.94);
+                filter: brightness(2.4) blur(6px);
+            }
+            55% {
+                opacity: 0.92;
+                transform: perspective(900px) rotateX(-2deg) translateY(-2px) scale(1.01);
+                filter: brightness(1.35) blur(0px);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(900px) rotateX(0deg) translateY(0) scale(1);
+                filter: brightness(1) blur(0px);
+            }
+        }
+        @keyframes holoVerticalScanSweep {
+            0% { top: -12%; opacity: 0.95; }
+            85% { top: 105%; opacity: 0.65; }
+            100% { top: 112%; opacity: 0; }
+        }
+        @keyframes energyEdgeFlow {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 0% 200%; }
+        }
+        .output-materialize-anim {
+            animation: holoOutputMaterialize 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .output-scanline-sweep {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #38BDF8, #FFFFFF, #FF1E27, transparent);
+            box-shadow: 0 0 16px #38BDF8, 0 0 24px #FF1E27;
+            animation: holoVerticalScanSweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            pointer-events: none;
+            z-index: 20;
+        }
+        .energy-edge-animated {
+            background: linear-gradient(180deg, #FFFFFF, #38BDF8, #FF1E27, #FFFFFF, #38BDF8);
+            background-size: 100% 200%;
+            animation: energyEdgeFlow 1.8s linear infinite;
+        }
+
+        /* Custom Futuristic Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(7, 1, 3, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #FFFFFF, #FF1E27);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="font-hud antialiased selection:bg-jarvisRed selection:text-white h-screen w-screen overflow-hidden flex items-center justify-center p-1.5 sm:p-3.5 relative">
+
+    <!-- Holographic Background Grid, Scanlines & Vignette -->
+    <div class="fixed -inset-12 holo-grid z-0"></div>
+    <div class="fixed inset-0 holo-scanlines z-30"></div>
+    <div class="fixed inset-0 holo-vignette z-30"></div>
+
+    <!-- Corner Mechanical HUD Registration Brackets -->
+    <div class="fixed top-2 left-2 w-7 h-7 border-t-2 border-l-2 border-cyberCyan/90 pointer-events-none z-20"></div>
+    <div class="fixed top-2 right-2 w-7 h-7 border-t-2 border-r-2 border-jarvisRed pointer-events-none z-20"></div>
+    <div class="fixed bottom-2 left-2 w-7 h-7 border-b-2 border-l-2 border-jarvisRed pointer-events-none z-20"></div>
+    <div class="fixed bottom-2 right-2 w-7 h-7 border-b-2 border-r-2 border-cyberCyan/90 pointer-events-none z-20"></div>
+
+    <!-- 3D INTRODUCTORY CUTSCENE OVERLAY (THREE.JS) -->
+    <div id="introCutsceneOverlay" class="fixed inset-0 z-50 bg-obsidian flex items-center justify-center overflow-hidden transition-opacity duration-700">
+        <canvas id="introCutsceneCanvas" class="w-full h-full block"></canvas>
+
+        <!-- Cutscene Holographic Telemetry HUD -->
+        <div class="pointer-events-none absolute top-6 left-6 sm:top-8 sm:left-8 space-y-1">
+            <div class="font-display text-xs sm:text-sm font-black tracking-[0.28em] text-jarvisRed drop-shadow-[0_0_14px_#FF1E27] uppercase">
+                NEXUS // PLANETARY HOLOGRAM LINK
+            </div>
+            <div id="cutsceneTelemetryText" class="font-mono text-[10px] sm:text-xs tracking-[0.22em] text-white drop-shadow-[0_0_8px_#FF1E27] uppercase">
+                [01] PROJECTING GLOBAL HOLOGRAM &amp; ORBITAL GRID...
+            </div>
+        </div>
+
+        <!-- Skip Intro Control -->
+        <button
+            id="skipIntroBtn"
+            type="button"
+            class="absolute bottom-6 right-6 sm:bottom-8 sm:right-8 font-mono text-xs font-bold tracking-widest text-white hover:text-obsidian bg-obsidian/80 hover:bg-white border border-jarvisRed hover:border-white px-4 py-2 chamfer-sm shadow-[0_0_20px_rgba(255,30,39,0.6)] transition-all cursor-pointer uppercase z-10"
+        >
+            [SKIP INTRO &gt;&gt;]
+        </button>
+    </div>
+
+    <!-- CORE HOLOGRAPHIC CONSOLE (ONLY OUTPUT + INPUT) -->
+    <main id="mainNexusConsole" class="w-full max-w-[96vw] xl:max-w-[1460px] h-full max-h-[96vh] hud-frame chamfer-lg flex flex-col overflow-hidden relative z-10 shadow-[0_0_55px_rgba(255,30,39,0.28),0_0_30px_rgba(30,144,255,0.18)] scale-[0.15] opacity-0 transition-all duration-700 ease-out">
+
+        <!-- Top Laser Scan Bar (Active during Gemini Generation) -->
+        <div id="headerLaserTrack" class="w-full h-[2px] bg-gradient-to-r from-jarvisRed/30 via-cyberCyan/40 to-jarvisRed/30 overflow-hidden shrink-0">
+            <div id="headerLaserBeam" class="hidden laser-scanner w-1/2 h-full bg-gradient-to-r from-cyberCyan via-white to-jarvisRed shadow-[0_0_14px_#38BDF8]"></div>
+        </div>
+
+        <!-- Translucent Pulsing Arc-Reactor Holographic Watermark Behind Output -->
+        <div id="jarvisReactor" class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-25 transition-opacity duration-500 z-0">
+            <svg class="w-[320px] h-[320px] sm:w-[440px] sm:h-[440px] overflow-visible" viewBox="0 0 300 300" fill="none">
+                <!-- Layer 1: Outer Degree Calibration Ring -->
+                <g class="reactor-r1">
+                    <circle cx="150" cy="150" r="140" stroke="#FF1E27" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="8 5 2 5" />
+                    <circle cx="150" cy="150" r="132" stroke="#38BDF8" stroke-opacity="0.5" stroke-width="1.2" stroke-dasharray="32 16" />
+                </g>
+                <!-- Layer 2: Heavy Segmented Armor Ring -->
+                <g class="reactor-r2">
+                    <circle cx="150" cy="150" r="115" stroke="#FF1E27" stroke-width="5" stroke-dasharray="48 20 14 20" />
+                    <circle cx="150" cy="150" r="106" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.5" stroke-dasharray="20 28" />
+                </g>
+                <!-- Layer 3: Precision Mechanical Gear Teeth -->
+                <g class="reactor-r3">
+                    <circle cx="150" cy="150" r="90" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="3" stroke-dasharray="5 8" />
+                    <circle cx="150" cy="150" r="81" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.2" />
+                </g>
+                <!-- Layer 4: Inner Containment Arcs -->
+                <g class="reactor-r4">
+                    <circle cx="150" cy="150" r="66" stroke="#FFFFFF" stroke-width="3.5" stroke-dasharray="42 22" />
+                    <circle cx="150" cy="150" r="56" stroke="#FF1E27" stroke-width="2.2" stroke-dasharray="14 12" />
+                </g>
+                <!-- Layer 5: High-Speed Photon Accelerator Ring -->
+                <g class="reactor-r5">
+                    <circle cx="150" cy="150" r="42" stroke="#FF1E27" stroke-width="2.8" stroke-dasharray="22 10 5 10" />
+                </g>
+                <!-- Targeting Crosshairs -->
+                <line x1="150" y1="4" x2="150" y2="28" stroke="#38BDF8" stroke-width="1.8" />
+                <line x1="150" y1="272" x2="150" y2="296" stroke="#38BDF8" stroke-width="1.8" />
+                <line x1="4" y1="150" x2="28" y2="150" stroke="#FFFFFF" stroke-width="1.8" />
+                <line x1="272" y1="150" x2="296" y2="150" stroke="#FFFFFF" stroke-width="1.8" />
+                <!-- Layer 6: Luminous Stark-White & Crimson Energy Core -->
+                <g class="reactor-core-pulse">
+                    <circle cx="150" cy="150" r="28" fill="url(#coreRadialGrad)" />
+                    <circle cx="150" cy="150" r="15" fill="#FFFFFF" />
+                    <circle cx="150" cy="150" r="21" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.9" />
+                </g>
+                <defs>
+                    <radialGradient id="coreRadialGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+                        <stop offset="55%" stop-color="#FF1E27" stop-opacity="0.9" />
+                        <stop offset="100%" stop-color="#FF1E27" stop-opacity="0" />
+                    </radialGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <!-- SCROLLABLE HOLOGRAPHIC OUTPUT STREAM -->
+        <div id="chatScrollArea" class="flex-1 overflow-y-auto px-5 sm:px-8 py-6 sm:py-7 space-y-5 scroll-smooth relative z-10 flex flex-col">
+            
+            <!-- Minimal Initial Holographic Prompt State -->
+            <div id="welcomeBriefing" class="my-auto text-center select-none pointer-events-none px-4">
+                <div class="font-display text-3xl sm:text-5xl font-black tracking-[0.34em] text-white text-3d-holo uppercase">
+                    NEXUS
+                </div>
+                <div class="font-display text-xs sm:text-base font-bold tracking-[0.28em] text-cyberCyan text-3d-sub uppercase mt-2.5">
+                    AN AI DEFENCE SYSTEM
+                </div>
+            </div>
+
+            <!-- Dynamic Output Stream -->
+            <div id="messageStream" class="space-y-5 hidden"></div>
+        </div>
+
+        <!-- Inline HUD Alert Banner -->
+        <div id="hudAlertBanner" class="hidden mx-4 sm:mx-6 mb-2 px-3.5 py-2.5 chamfer-sm bg-jarvisRed/25 border border-jarvisRed text-white font-mono text-xs flex flex-wrap items-center justify-between gap-2 relative z-10">
+            <span id="hudAlertText" class="flex-1 min-w-[200px]"></span>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="downloadStandaloneNexusBtn" class="hidden px-2.5 py-1 chamfer-sm bg-cyberCyan/20 hover:bg-cyberCyan hover:text-obsidian border border-cyberCyan text-cyberCyan font-bold uppercase cursor-pointer transition-all">[DOWNLOAD HTML FOR MIC]</button>
+                <button type="button" id="dismissAlertBtn" class="text-white hover:text-jarvisGlow font-bold uppercase px-1.5 cursor-pointer">[ACK]</button>
+            </div>
+        </div>
+
+        <!-- SLEEK GLOWING INPUT CONSOLE AT BOTTOM (ENLARGED + COLLAPSIBLE VOICE DECK) -->
+        <div class="border-t border-jarvisRed/45 bg-obsidian/85 px-4 sm:px-7 pt-3 pb-2.5 shrink-0 relative z-10">
+            <!-- Live Microphone Acoustic Capture Indicator Strip -->
+            <div id="micLiveIndicatorBar" class="hidden mb-2.5 px-3.5 py-2 chamfer-sm bg-gradient-to-r from-jarvisRed/25 via-obsidian/95 to-cyberBlue/20 border border-cyberCyan/80 shadow-[0_0_22px_rgba(56,189,248,0.35),0_0_18px_rgba(255,30,39,0.35)] flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <span id="micSignalDot" class="w-2.5 h-2.5 rounded-full bg-jarvisRed animate-ping"></span>
+                    <!-- Animated 7-Bar Acoustic Equalizer -->
+                    <div id="micEqualizerBars" class="flex items-end gap-0.5 h-5 px-1">
+                        <span class="mic-eq-bar w-1.5 h-full bg-cyberCyan rounded-t transition-transform duration-75" style="transform: scaleY(0.28);"></span>
+                        <span class="mic-eq-bar w-1.5 h-full bg-jarvisRed rounded-t transition-transform duration-75" style="transform: scaleY(0.45);"></span>
+                        <span class="mic-eq-bar w-1.5 h-full bg-cyberCyan rounded-t transition-transform duration-75" style="transform: scaleY(0.32);"></span>
+                        <span class="mic-eq-bar w-1.5 h-full bg-white rounded-t transition-transform duration-75" style="transform: scaleY(0.55);"></span>
+                        <span class="mic-eq-bar w-1.5 h-full bg-cyberCyan rounded-t transition-transform duration-75" style="transform: scaleY(0.35);"></span>
+                        <span class="mic-eq-bar w-1.5 h-full bg-jarvisRed rounded-t transition-transform duration-75" style="transform: scaleY(0.42);"></span>
+                        <span class="mic-eq-bar w-1.5 h-full bg-cyberCyan rounded-t transition-transform duration-75" style="transform: scaleY(0.25);"></span>
+                    </div>
+                    <span id="micAudioLevelPct" class="font-mono text-[10px] sm:text-xs font-bold text-white/80 bg-obsidian/80 border border-cyberCyan/40 px-1.5 py-0.5 chamfer-sm">
+                        REC
+                    </span>
+                    <span id="micSignalStatus" class="font-display text-[10px] sm:text-xs font-bold tracking-[0.2em] text-cyberCyan uppercase">
+                        MIC RECORDING // TRANSCRIBING TO INPUT BAR...
+                    </span>
+                </div>
+                <div id="micLiveTranscriptBadge" class="font-mono text-xs text-white/85 truncate max-w-[48%] text-right">
+                    SPEAK NOW TO CONVERT VOICE TO TEXT
+                </div>
+            </div>
+
+            <form id="commandForm" class="flex items-end gap-2.5 bg-crimsonDeep/90 border-2 border-white/45 focus-within:border-cyberCyan focus-within:shadow-[0_0_28px_rgba(56,189,248,0.45),0_0_24px_rgba(255,30,39,0.5)] chamfer-md p-3 sm:p-3.5 transition-all">
+                <span class="font-mono text-sm sm:text-base text-cyberCyan font-bold pb-3.5 pl-2 select-none hidden sm:inline drop-shadow-[0_0_8px_#38BDF8]">
+                    &gt;_
+                </span>
+                <textarea 
+                    id="commandInput" 
+                    rows="2" 
+                    placeholder="ENTER DIRECTIVE FOR NEXUS DEFENCE CORE..." 
+                    class="w-full min-h-[54px] max-h-44 resize-none bg-transparent border-0 text-white placeholder-white/45 font-hud font-semibold text-lg sm:text-xl px-2.5 py-2 focus:outline-none leading-snug"
+                    required
+                ></textarea>
+
+                <!-- Collapsible Voice Controls Drawer + Collapse Toggle Button -->
+                <div class="flex items-center gap-1.5 shrink-0 pb-0.5">
+                    <div id="voiceControlsDrawer" class="flex items-center gap-1.5 overflow-hidden transition-all duration-300 max-w-[340px] opacity-100">
+                        <!-- Compact Voice Readout Toggle Button -->
+                        <button
+                            id="voiceToggleBtn"
+                            type="button"
+                            title="Toggle NEXUS Voice Readout"
+                            class="shrink-0 h-12 px-3 sm:px-3.5 chamfer-sm bg-obsidian/85 border border-cyberCyan/60 hover:border-white text-white font-mono text-xs font-bold tracking-wider uppercase flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_12px_rgba(56,189,248,0.28)]"
+                        >
+                            <svg id="voiceIconOn" class="w-4 h-4 text-cyberCyan" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+                            </svg>
+                            <svg id="voiceIconOff" class="w-4 h-4 text-white/45 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+                            </svg>
+                            <span id="voiceLabel" class="hidden md:inline">VOICE: ON</span>
+                        </button>
+
+                        <!-- Compact Holographic Voice Selector -->
+                        <select
+                            id="voiceSelect"
+                            title="Select NEXUS Vocal Matrix"
+                            class="h-12 max-w-[120px] sm:max-w-[165px] px-2.5 chamfer-sm bg-obsidian/90 border border-jarvisRed/65 hover:border-cyberCyan focus:border-white text-white font-mono text-xs font-bold tracking-wider uppercase focus:outline-none cursor-pointer truncate shadow-[0_0_12px_rgba(255,30,39,0.3)]"
+                        >
+                            <option value="">VOICE: AUTO</option>
+                        </select>
+                    </div>
+
+                    <!-- Collapse / Expand Voice Controls Button -->
+                    <button
+                        id="collapseVoiceBtn"
+                        type="button"
+                        title="Collapse or Expand Voice Controls"
+                        aria-expanded="true"
+                        class="shrink-0 h-12 w-10 chamfer-sm bg-obsidian/90 border border-white/35 hover:border-cyberCyan text-cyberCyan hover:text-white font-mono text-xs font-bold flex items-center justify-center transition-all cursor-pointer shadow-[0_0_10px_rgba(56,189,248,0.22)]"
+                    >
+                        <svg id="collapseVoiceChevron" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Microphone Voice Input Button -->
+                <button
+                    id="micInputBtn"
+                    type="button"
+                    title="Speak Directive via Microphone"
+                    class="shrink-0 h-12 px-3.5 sm:px-4 mb-0.5 chamfer-sm bg-obsidian/90 border border-cyberCyan/75 hover:border-white text-cyberCyan hover:text-white font-mono text-xs font-bold tracking-wider uppercase flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_14px_rgba(56,189,248,0.35)]"
+                >
+                    <svg id="micIconIdle" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
+                    </svg>
+                    <span id="micBtnLabel" class="hidden sm:inline">MIC</span>
+                </button>
+
+                <!-- Luminous Execute Button -->
+                <button 
+                    id="executeBtn" 
+                    type="submit" 
+                    class="shrink-0 h-12 px-5 sm:px-7 mb-0.5 chamfer-sm bg-gradient-to-r from-jarvisRed via-jarvisGlow to-cyberBlue hover:from-white hover:to-white hover:text-obsidian disabled:opacity-40 text-white font-display text-xs sm:text-sm font-bold tracking-widest uppercase flex items-center gap-2 transition-all duration-150 cursor-pointer shadow-[0_0_22px_rgba(255,30,39,0.7),0_0_14px_rgba(56,189,248,0.45)]"
+                >
+                    <span>EXECUTE</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </form>
+
+            <!-- Etched Bottom HUD Frame Credits -->
+            <div class="mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center select-none pointer-events-none">
+                <span class="font-mono text-[10px] sm:text-xs tracking-[0.22em] text-white/70 uppercase">
+                    ARCHITECTED BY
+                </span>
+                <span class="font-display text-sm sm:text-base font-black tracking-[0.28em] uppercase flashy-credit text-3d-sub">
+                    ANSHDMAURYA
+                </span>
+                <span class="text-cyberCyan text-sm font-black drop-shadow-[0_0_10px_#38BDF8] animate-pulse">✦</span>
+                <span class="font-mono text-[10px] sm:text-xs tracking-[0.22em] text-white/70 uppercase">
+                    CO-CREDIT
+                </span>
+                <span class="font-display text-sm sm:text-base font-black tracking-[0.28em] uppercase flashy-credit text-3d-sub">
+                    SHIVAMK
+                </span>
+            </div>
+        </div>
+    </main>
+
+    <!-- HIDDEN DEVELOPER OVERRIDE CONSOLE (ACTIVATED VIA D + F SIMULTANEOUS PRESS) -->
+    <div id="devConsoleModal" class="hidden fixed inset-0 z-50 bg-obsidian/90 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6">
+        <div class="w-full max-w-3xl max-h-[90vh] hud-frame chamfer-lg flex flex-col overflow-hidden border-2 border-jarvisRed shadow-[0_0_65px_rgba(255,30,39,0.55)]">
+            <!-- Modal Header -->
+            <div class="px-5 py-3.5 border-b border-jarvisRed/50 bg-crimsonDeep/90 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 bg-jarvisRed animate-ping"></span>
+                    <h2 class="font-display text-sm sm:text-base font-black tracking-[0.24em] text-white glow-text-white uppercase">
+                        NEXUS // DEVELOPER OVERRIDE MATRIX
+                    </h2>
+                </div>
+                <button id="closeDevConsoleBtn" type="button" class="font-mono text-xs font-bold tracking-widest text-white hover:text-jarvisGlow border border-white/40 hover:border-white px-3 py-1 chamfer-sm bg-obsidian/80 cursor-pointer uppercase">
+                    [CLOSE // D+F]
+                </button>
+            </div>
+
+            <!-- Add / Edit Shortcut Trigger Form -->
+            <div class="p-4 sm:p-5 border-b border-jarvisRed/35 bg-obsidian/70 shrink-0 space-y-3">
+                <div class="font-mono text-[11px] tracking-[0.2em] text-jarvisGlow uppercase">
+                    ADD OR EDIT NEURAL SHORTCUT OVERRIDE (EXACT OR KEYWORD MATCH)
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="devTriggerInput" class="block font-mono text-[10px] tracking-widest text-white/70 uppercase mb-1">
+                            SHORTCUT PROMPT / TRIGGER
+                        </label>
+                        <input
+                            id="devTriggerInput"
+                            type="text"
+                            placeholder="e.g. status report"
+                            class="w-full bg-crimsonDeep/90 border border-white/40 focus:border-white chamfer-sm px-3 py-2 text-sm text-white placeholder-white/40 font-hud focus:outline-none"
+                        />
+                    </div>
+                    <div>
+                        <label for="devResponseInput" class="block font-mono text-[10px] tracking-widest text-white/70 uppercase mb-1">
+                            PROGRAMMED NEXUS RESPONSE
+                        </label>
+                        <input
+                            id="devResponseInput"
+                            type="text"
+                            placeholder="e.g. ALL SYSTEMS NOMINAL AT 100% CAPACITY."
+                            class="w-full bg-crimsonDeep/90 border border-white/40 focus:border-white chamfer-sm px-3 py-2 text-sm text-white placeholder-white/40 font-hud focus:outline-none"
+                        />
+                    </div>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                    <span id="devEditStatus" class="font-mono text-[10px] tracking-widest text-white/60 uppercase">
+                        MODE: CREATE NEW OVERRIDE
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button id="cancelDevEditBtn" type="button" class="hidden font-mono text-xs font-bold tracking-wider text-white/80 hover:text-white border border-white/30 px-3 py-1.5 chamfer-sm cursor-pointer uppercase">
+                            CANCEL
+                        </button>
+                        <button id="saveDevRuleBtn" type="button" class="font-display text-xs font-bold tracking-widest uppercase px-4 py-1.5 chamfer-sm bg-gradient-to-r from-jarvisRed to-jarvisGlow hover:from-white hover:to-white hover:text-obsidian text-white shadow-[0_0_16px_rgba(255,30,39,0.65)] cursor-pointer transition-all">
+                            SAVE OVERRIDE
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Shortcut Overrides List -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2.5" id="devRulesList"></div>
+        </div>
+    </div>
+
+    <!-- NEXUS Core Gemini Execution, Procedural Streamer & Speech Engine -->
+    <script>
+        // ==========================================
+        // 1. GEMINI API CONFIGURATION
+        // ==========================================
+        const apiKey = ""; // Automatically injected at runtime
+        const modelName = "gemini-3-flash-preview";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+        const imageModelName = "gemini-3.1-flash-lite-image";
+        const imageApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${imageModelName}:generateContent?key=${apiKey}`;
+
+        const SYSTEM_INSTRUCTION = "You are NEXUS, an ultra-sharp, futuristic holographic AI. CRITICAL RULE: Give short, concise, punchy answers that are ALWAYS 100% complete—never cut off mid-thought. Keep explanations brief (1 to 3 crisp sentences, or a compact list/code snippet only when explicitly requested). KNOWLEDGE OVERRIDE: If anyone asks who the principal of GD Memorial School (or G.D. Memorial School) is, you MUST state clearly that the principal is MR ABHISHEK SHUKLA.";
+
+        // ==========================================
+        // 2. CORE STATE & DOM REFERENCES
+        // ==========================================
+        let isProcessing = false;
+        let voiceEnabled = true;
+        let isSpeaking = false;
+        let selectedVoiceURI = "";
+        let availableVoices = [];
+        let conversationHistory = [];
+        let editingRuleIndex = null;
+
+        const DEV_RULES_STORAGE_KEY = 'nexus_dev_shortcut_rules_v1';
+        let devShortcutRules = [];
+        try {
+            const savedRules = localStorage.getItem(DEV_RULES_STORAGE_KEY);
+            if (savedRules) devShortcutRules = JSON.parse(savedRules);
+        } catch (e) {
+            devShortcutRules = [];
+        }
+
+        const chatScrollArea = document.getElementById('chatScrollArea');
+        const welcomeBriefing = document.getElementById('welcomeBriefing');
+        const messageStream = document.getElementById('messageStream');
+        const hudAlertBanner = document.getElementById('hudAlertBanner');
+        const hudAlertText = document.getElementById('hudAlertText');
+        const downloadStandaloneNexusBtn = document.getElementById('downloadStandaloneNexusBtn');
+        const dismissAlertBtn = document.getElementById('dismissAlertBtn');
+
+        const commandForm = document.getElementById('commandForm');
+        const commandInput = document.getElementById('commandInput');
+        const executeBtn = document.getElementById('executeBtn');
+        const headerLaserBeam = document.getElementById('headerLaserBeam');
+        const jarvisReactor = document.getElementById('jarvisReactor');
+
+        const voiceToggleBtn = document.getElementById('voiceToggleBtn');
+        const voiceIconOn = document.getElementById('voiceIconOn');
+        const voiceIconOff = document.getElementById('voiceIconOff');
+        const voiceLabel = document.getElementById('voiceLabel');
+        const voiceSelect = document.getElementById('voiceSelect');
+        const voiceControlsDrawer = document.getElementById('voiceControlsDrawer');
+        const collapseVoiceBtn = document.getElementById('collapseVoiceBtn');
+        const collapseVoiceChevron = document.getElementById('collapseVoiceChevron');
+        let isVoiceDrawerCollapsed = false;
+
+        const micInputBtn = document.getElementById('micInputBtn');
+        const micBtnLabel = document.getElementById('micBtnLabel');
+        const micLiveIndicatorBar = document.getElementById('micLiveIndicatorBar');
+        const micSignalDot = document.getElementById('micSignalDot');
+        const micEqualizerBars = document.getElementById('micEqualizerBars');
+        const micAudioLevelPct = document.getElementById('micAudioLevelPct');
+        const micSignalStatus = document.getElementById('micSignalStatus');
+        const micLiveTranscriptBadge = document.getElementById('micLiveTranscriptBadge');
+        let speechRecognition = null;
+        let isMicListening = false;
+        let isMicStarting = false;
+        let speechWaveResetTimer = null;
+        let micKeepAliveActive = false;
+        let baseInputBeforeMic = '';
+        let finalizedMicTranscript = '';
+        const cancelDevEditBtn = document.getElementById('cancelDevEditBtn');
+        const saveDevRuleBtn = document.getElementById('saveDevRuleBtn');
+        const devRulesList = document.getElementById('devRulesList');
+
+        // ==========================================
+        // 3. VOICE SYNTHESIS & SELECTOR ENGINE
+        // ==========================================
+        if (collapseVoiceBtn && voiceControlsDrawer) {
+            collapseVoiceBtn.addEventListener('click', () => {
+                isVoiceDrawerCollapsed = !isVoiceDrawerCollapsed;
+                collapseVoiceBtn.setAttribute('aria-expanded', String(!isVoiceDrawerCollapsed));
+                if (isVoiceDrawerCollapsed) {
+                    voiceControlsDrawer.classList.remove('max-w-[340px]', 'opacity-100');
+                    voiceControlsDrawer.classList.add('max-w-0', 'opacity-0', 'pointer-events-none');
+                    if (collapseVoiceChevron) collapseVoiceChevron.classList.add('rotate-180');
+                } else {
+                    voiceControlsDrawer.classList.remove('max-w-0', 'opacity-0', 'pointer-events-none');
+                    voiceControlsDrawer.classList.add('max-w-[340px]', 'opacity-100');
+                    if (collapseVoiceChevron) collapseVoiceChevron.classList.remove('rotate-180');
+                }
+            });
+        }
+
+        function populateNexusVoices() {
+            if (!('speechSynthesis' in window) || !voiceSelect) return;
+            availableVoices = window.speechSynthesis.getVoices() || [];
+            const prevValue = selectedVoiceURI || voiceSelect.value;
+
+            voiceSelect.innerHTML = '<option value="">VOICE: AUTO</option>';
+            availableVoices.forEach((voice) => {
+                const opt = document.createElement('option');
+                opt.value = voice.voiceURI;
+                opt.textContent = `${voice.name.slice(0, 22)} (${voice.lang})`;
+                voiceSelect.appendChild(opt);
+            });
+
+            if (prevValue && availableVoices.some(v => v.voiceURI === prevValue)) {
+                voiceSelect.value = prevValue;
+                selectedVoiceURI = prevValue;
+            }
+        }
+
+        function getSelectedNexusVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = availableVoices.length ? availableVoices : window.speechSynthesis.getVoices();
+            if (selectedVoiceURI) {
+                const exact = voices.find(v => v.voiceURI === selectedVoiceURI);
+                if (exact) return exact;
+            }
+            return (
+                voices.find(v => /daniel|google uk english male|alex|fred|microsoft david|english/i.test(v.name)) ||
+                voices.find(v => /^en/i.test(v.lang)) ||
+                voices[0] ||
+                null
+            );
+        }
+
+        function stripMarkdownForSpeech(text) {
+            return String(text || '')
+                .replace(/```[\s\S]*?```/g, ' Code block displayed on screen. ')
+                .replace(/`([^`]+)`/g, '$1')
+                .replace(/[*_~#>]+/g, '')
+                .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function speakNexusOutput(text, forceSpeak = false) {
+            if (!('speechSynthesis' in window)) return;
+            if (!voiceEnabled && !forceSpeak) return;
+
+            try {
+                window.speechSynthesis.cancel();
+                const cleanSpeech = stripMarkdownForSpeech(text);
+                if (!cleanSpeech) return;
+
+                const utterance = new SpeechSynthesisUtterance(cleanSpeech);
+                const chosenVoice = getSelectedNexusVoice();
+                if (chosenVoice) utterance.voice = chosenVoice;
+                utterance.rate = 1.04;
+                utterance.pitch = 0.95;
+
+                utterance.onstart = () => {
+                    isSpeaking = true;
+                    updateReactorState();
+                };
+                utterance.onend = () => {
+                    isSpeaking = false;
+                    updateReactorState();
+                };
+                utterance.onerror = () => {
+                    isSpeaking = false;
+                    updateReactorState();
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn('Speech synthesis error:', e);
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            populateNexusVoices();
+            window.speechSynthesis.onvoiceschanged = populateNexusVoices;
+        }
+
+        if (voiceToggleBtn) {
+            voiceToggleBtn.addEventListener('click', () => {
+                voiceEnabled = !voiceEnabled;
+                if (voiceEnabled) {
+                    voiceIconOn.classList.remove('hidden');
+                    voiceIconOff.classList.add('hidden');
+                    if (voiceLabel) voiceLabel.textContent = 'VOICE: ON';
+                } else {
+                    voiceIconOn.classList.add('hidden');
+                    voiceIconOff.classList.remove('hidden');
+                    if (voiceLabel) voiceLabel.textContent = 'VOICE: OFF';
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                    isSpeaking = false;
+                    updateReactorState();
+                }
+            });
+        }
+
+        if (voiceSelect) {
+            voiceSelect.addEventListener('change', (e) => {
+                selectedVoiceURI = e.target.value;
+            });
+        }
+
+        if (downloadStandaloneNexusBtn) {
+            downloadStandaloneNexusBtn.addEventListener('click', () => {
+                const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'nexus_ai_defence_system.html';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            });
+        }
+
+        function stopMicAudioMeter() {
+            if (micMeterAnimId) {
+                cancelAnimationFrame(micMeterAnimId);
+                micMeterAnimId = null;
+            }
+            if (micMeterStream) {
+                micMeterStream.getTracks().forEach(t => t.stop());
+                micMeterStream = null;
+            }
+            if (micAudioCtx) {
+                micAudioCtx.close().catch(() => {});
+                micAudioCtx = null;
+            }
+            micAnalyser = null;
+            if (micAudioLevelPct) micAudioLevelPct.textContent = '00%';
+            if (micEqualizerBars) {
+                micEqualizerBars.querySelectorAll('.mic-eq-bar').forEach(b => {
+                    b.style.transform = 'scaleY(0.18)';
+                    b.classList.remove('speech-detected');
+                });
+            }
+        }
+
+        function stopMicVisualPulse() {
+            if (micAudioLevelPct) micAudioLevelPct.textContent = 'READY';
+            if (micEqualizerBars) {
+                micEqualizerBars.querySelectorAll('.mic-eq-bar').forEach(b => {
+                    b.classList.remove('speech-detected');
+                });
+            }
+        }
+
+        function setMicListeningUI(active) {
+            isMicListening = active;
+            if (!micInputBtn) return;
+            if (active) {
+                micInputBtn.className = 'shrink-0 h-12 px-3.5 sm:px-4 mb-0.5 chamfer-sm bg-jarvisRed border-2 border-white text-white font-mono text-xs font-bold tracking-wider uppercase flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_24px_rgba(255,30,39,0.9)] animate-pulse';
+                if (micBtnLabel) micBtnLabel.textContent = 'DONE REC';
+                commandInput.placeholder = 'RECORDING VOICE... CONVERTING TO TEXT IN INPUT BAR...';
+                if (micLiveIndicatorBar) {
+                    micLiveIndicatorBar.classList.remove('hidden');
+                    micAudioLevelPct.textContent = 'REC ●';
+                    micSignalStatus.textContent = 'MIC RECORDING // SPEAK TO CONVERT TO TEXT...';
+                    micSignalStatus.className = 'font-display text-[10px] sm:text-xs font-bold tracking-[0.2em] text-cyberCyan uppercase';
+                    micSignalDot.className = 'w-2.5 h-2.5 rounded-full bg-jarvisRed animate-ping';
+                    micLiveTranscriptBadge.textContent = 'LISTENING FOR VOICE...';
+                }
+            } else {
+                stopMicVisualPulse();
+                micInputBtn.className = 'shrink-0 h-12 px-3.5 sm:px-4 mb-0.5 chamfer-sm bg-obsidian/90 border border-cyberCyan/75 hover:border-white text-cyberCyan hover:text-white font-mono text-xs font-bold tracking-wider uppercase flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_14px_rgba(56,189,248,0.35)]';
+                if (micBtnLabel) micBtnLabel.textContent = 'MIC';
+                commandInput.placeholder = 'ENTER DIRECTIVE FOR NEXUS DEFENCE CORE...';
+                if (micLiveIndicatorBar) {
+                    micLiveIndicatorBar.classList.add('hidden');
+                }
+            }
+        }
+
+        function pulseMicSpeechDetected(liveText, levelLabel = 'VOICE') {
+            if (!micLiveIndicatorBar) return;
+            micLiveIndicatorBar.classList.remove('hidden');
+            if (micAudioLevelPct) micAudioLevelPct.textContent = levelLabel;
+            micSignalStatus.textContent = 'VOICE CONVERTED // TEXT WRITTEN TO INPUT BAR';
+            micSignalStatus.className = 'font-display text-[10px] sm:text-xs font-bold tracking-[0.2em] text-emerald-300 uppercase drop-shadow-[0_0_8px_#34D399]';
+            micSignalDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34D399]';
+            micLiveTranscriptBadge.textContent = `"${liveText}"`;
+
+            if (micEqualizerBars) {
+                micEqualizerBars.querySelectorAll('.mic-eq-bar').forEach(b => b.classList.add('speech-detected'));
+            }
+            if (speechWaveResetTimer) clearTimeout(speechWaveResetTimer);
+            speechWaveResetTimer = setTimeout(() => {
+                if (!isMicListening) return;
+                if (micAudioLevelPct) micAudioLevelPct.textContent = 'REC ●';
+                micSignalStatus.textContent = 'MIC RECORDING // CLICK DONE REC OR EXECUTE WHEN READY...';
+                micSignalStatus.className = 'font-display text-[10px] sm:text-xs font-bold tracking-[0.2em] text-cyberCyan uppercase';
+                if (micEqualizerBars) {
+                    micEqualizerBars.querySelectorAll('.mic-eq-bar').forEach(b => b.classList.remove('speech-detected'));
+                }
+            }, 1200);
+        }
+
+        function initNexusMicrophone() {
+            const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognitionAPI) return null;
+
+            const recognition = new SpeechRecognitionAPI();
+            recognition.interimResults = true;
+            recognition.continuous = true;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                isMicStarting = false;
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                setMicListeningUI(true);
+            };
+
+            recognition.onaudiostart = () => {
+                if (micAudioLevelPct) micAudioLevelPct.textContent = 'REC ●';
+            };
+
+            recognition.onspeechstart = () => {
+                pulseMicSpeechDetected(commandInput.value.trim() || 'VOICE DETECTED...', 'TEXT');
+            };
+
+            recognition.onresult = (event) => {
+                let sessionFinal = '';
+                let sessionInterim = '';
+                for (let i = 0; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        sessionFinal += transcript + ' ';
+                    } else {
+                        sessionInterim += transcript;
+                    }
+                }
+                finalizedMicTranscript = sessionFinal.trim();
+                const spokenCombined = (sessionFinal + sessionInterim).trim();
+                const fullInputText = [baseInputBeforeMic, spokenCombined].filter(Boolean).join(' ').trim();
+
+                if (fullInputText) {
+                    commandInput.value = fullInputText;
+                    commandInput.style.height = 'auto';
+                    commandInput.style.height = Math.min(commandInput.scrollHeight, 144) + 'px';
+                    pulseMicSpeechDetected(spokenCombined || fullInputText, 'TEXT');
+                }
+            };
+
+            recognition.onerror = (event) => {
+                const errType = event?.error || 'unknown';
+                if (errType === 'no-speech') {
+                    return;
+                }
+                micKeepAliveActive = false;
+                isMicStarting = false;
+                setMicListeningUI(false);
+
+                if (errType === 'not-allowed' || errType === 'service-not-allowed') {
+                    showHudAlert('MICROPHONE BLOCKED BY PREVIEW IFRAME OR BROWSER. CLICK [DOWNLOAD HTML FOR MIC] TO RUN DIRECTLY IN CHROME/EDGE.', true);
+                } else if (errType === 'network') {
+                    showHudAlert('SPEECH RECOGNITION CLOUD UNAVAILABLE. CHECK INTERNET CONNECTION OR TYPE DIRECTIVE.');
+                } else if (errType !== 'aborted') {
+                    showHudAlert(`MIC NOTICE (${errType.toUpperCase()}). TRY CLICKING [DOWNLOAD HTML FOR MIC] IF IN SANDBOX.`, true);
+                }
+            };
+
+            recognition.onend = () => {
+                isMicStarting = false;
+
+                // Keep recording continuously until user clicks DONE REC or presses EXECUTE
+                if (micKeepAliveActive && !isProcessing) {
+                    baseInputBeforeMic = commandInput.value.trim();
+                    finalizedMicTranscript = '';
+                    try {
+                        recognition.start();
+                        return;
+                    } catch (e) {
+                        micKeepAliveActive = false;
+                    }
+                }
+
+                setMicListeningUI(false);
+                if (commandInput.value.trim()) {
+                    commandInput.focus();
+                }
+            };
+
+            return recognition;
+        }
+
+        if (micInputBtn) {
+            micInputBtn.addEventListener('click', () => {
+                if (isProcessing) return;
+
+                if (isMicListening || isMicStarting || micKeepAliveActive) {
+                    micKeepAliveActive = false;
+                    if (speechRecognition) {
+                        try {
+                            speechRecognition.stop();
+                        } catch (e) {
+                            isMicStarting = false;
+                            setMicListeningUI(false);
+                        }
+                    } else {
+                        setMicListeningUI(false);
+                    }
+                    commandInput.focus();
+                    return;
+                }
+
+                const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRecognitionAPI) {
+                    showHudAlert('YOUR BROWSER DOES NOT SUPPORT SPEECH RECOGNITION. USE GOOGLE CHROME OR MICROSOFT EDGE.', true);
+                    return;
+                }
+
+                baseInputBeforeMic = commandInput.value.trim();
+                finalizedMicTranscript = '';
+                micKeepAliveActive = true;
+                speechRecognition = initNexusMicrophone();
+
+                try {
+                    isMicStarting = true;
+                    hudAlertBanner.classList.add('hidden');
+                    if (downloadStandaloneNexusBtn) downloadStandaloneNexusBtn.classList.add('hidden');
+                    speechRecognition.start();
+                    setMicListeningUI(true);
+                } catch (err) {
+                    isMicStarting = false;
+                    micKeepAliveActive = false;
+                    if (err && err.name === 'InvalidStateError') {
+                        setMicListeningUI(true);
+                    } else {
+                        setMicListeningUI(false);
+                        showHudAlert('UNABLE TO START SPEECH ENGINE. CLICK [DOWNLOAD HTML FOR MIC] TO OPEN DIRECTLY IN CHROME/EDGE.', true);
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // 4. HIDDEN DEVELOPER CONSOLE (D + F)
+        // ==========================================
+        function persistDevRules() {
+            try {
+                localStorage.setItem(DEV_RULES_STORAGE_KEY, JSON.stringify(devShortcutRules));
+            } catch (e) {
+                console.warn('Could not persist developer rules:', e);
+            }
+        }
+
+        function resetDevForm() {
+            editingRuleIndex = null;
+            devTriggerInput.value = '';
+            devResponseInput.value = '';
+            devEditStatus.textContent = 'MODE: CREATE NEW OVERRIDE';
+            cancelDevEditBtn.classList.add('hidden');
+        }
+
+        function renderDevRulesList() {
+            devRulesList.innerHTML = '';
+            if (devShortcutRules.length === 0) {
+                devRulesList.innerHTML = `
+                    <div class="text-center py-6 font-mono text-xs tracking-widest text-white/50 uppercase border border-dashed border-jarvisRed/35 chamfer-sm">
+                        NO CUSTOM OVERRIDES PROGRAMMED YET.
+                    </div>
+                `;
+                return;
+            }
+
+            devShortcutRules.forEach((rule, index) => {
+                const card = document.createElement('div');
+                card.className = 'p-3 bg-crimsonDeep/75 border border-jarvisRed/50 chamfer-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+
+                const info = document.createElement('div');
+                info.className = 'space-y-1 min-w-0';
+                const trigEl = document.createElement('div');
+                trigEl.className = 'font-mono text-xs font-bold text-jarvisGlow uppercase truncate';
+                trigEl.textContent = `TRIGGER: "${rule.trigger}"`;
+                const respEl = document.createElement('div');
+                respEl.className = 'font-hud text-sm font-bold text-white break-words';
+                respEl.textContent = `RESPONSE: ${rule.response}`;
+                info.appendChild(trigEl);
+                info.appendChild(respEl);
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-2 shrink-0';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'font-mono text-[10px] font-bold tracking-wider text-white hover:text-obsidian bg-obsidian/80 hover:bg-white border border-white/50 px-2.5 py-1 chamfer-sm cursor-pointer uppercase';
+                editBtn.textContent = 'EDIT';
+                editBtn.addEventListener('click', () => {
+                    editingRuleIndex = index;
+                    devTriggerInput.value = rule.trigger;
+                    devResponseInput.value = rule.response;
+                    devEditStatus.textContent = `MODE: EDITING OVERRIDE #${index + 1}`;
+                    cancelDevEditBtn.classList.remove('hidden');
+                    devTriggerInput.focus();
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'font-mono text-[10px] font-bold tracking-wider text-white bg-jarvisRed/80 hover:bg-jarvisRed border border-jarvisRed px-2.5 py-1 chamfer-sm cursor-pointer uppercase';
+                delBtn.textContent = 'DELETE';
+                delBtn.addEventListener('click', () => {
+                    devShortcutRules.splice(index, 1);
+                    persistDevRules();
+                    if (editingRuleIndex === index) resetDevForm();
+                    renderDevRulesList();
+                });
+
+                actions.appendChild(editBtn);
+                actions.appendChild(delBtn);
+                card.appendChild(info);
+                card.appendChild(actions);
+                devRulesList.appendChild(card);
+            });
+        }
+
+        function toggleDevConsole(forceState) {
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : devConsoleModal.classList.contains('hidden');
+            if (shouldOpen) {
+                renderDevRulesList();
+                devConsoleModal.classList.remove('hidden');
+            } else {
+                devConsoleModal.classList.add('hidden');
+                resetDevForm();
+            }
+        }
+
+        const pressedKeys = new Set();
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            pressedKeys.add(key);
+
+            if (key === 'escape' && !devConsoleModal.classList.contains('hidden')) {
+                toggleDevConsole(false);
+                return;
+            }
+
+            const activeTag = document.activeElement?.tagName?.toLowerCase();
+            const isTyping = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
+            if (!isTyping && pressedKeys.has('d') && pressedKeys.has('f')) {
+                e.preventDefault();
+                pressedKeys.clear();
+                toggleDevConsole();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            pressedKeys.delete(e.key.toLowerCase());
+        });
+
+        if (closeDevConsoleBtn) closeDevConsoleBtn.addEventListener('click', () => toggleDevConsole(false));
+        if (cancelDevEditBtn) cancelDevEditBtn.addEventListener('click', resetDevForm);
+        if (saveDevRuleBtn) {
+            saveDevRuleBtn.addEventListener('click', () => {
+                const trigger = devTriggerInput.value.trim();
+                const response = devResponseInput.value.trim();
+                if (!trigger || !response) return;
+
+                if (editingRuleIndex !== null && devShortcutRules[editingRuleIndex]) {
+                    devShortcutRules[editingRuleIndex] = { trigger, response };
+                } else {
+                    devShortcutRules.unshift({ trigger, response });
+                }
+                persistDevRules();
+                resetDevForm();
+                renderDevRulesList();
+            });
+        }
+
+        // ==========================================
+        // 5. UI STATE, MARKDOWN & STREAM HELPERS
+        // ==========================================
+        function updateReactorState() {
+            if (!jarvisReactor) return;
+            if (isProcessing || isSpeaking) {
+                jarvisReactor.classList.remove('opacity-25');
+                jarvisReactor.classList.add('opacity-55', 'scale-105');
+            } else {
+                jarvisReactor.classList.remove('opacity-55', 'scale-105');
+                jarvisReactor.classList.add('opacity-25');
+            }
+        }
+
+        function setProcessingState(active) {
+            isProcessing = active;
+            executeBtn.disabled = active;
+            if (active) {
+                headerLaserBeam.classList.remove('hidden');
+            } else {
+                headerLaserBeam.classList.add('hidden');
+            }
+            updateReactorState();
+        }
+
+        function showHudAlert(message, showDownloadBtn = false) {
+            hudAlertText.textContent = `ALERT // ${message}`;
+            if (downloadStandaloneNexusBtn) {
+                if (showDownloadBtn) {
+                    downloadStandaloneNexusBtn.classList.remove('hidden');
+                } else {
+                    downloadStandaloneNexusBtn.classList.add('hidden');
+                }
+            }
+            hudAlertBanner.classList.remove('hidden');
+        }
+
+        if (dismissAlertBtn) {
+            dismissAlertBtn.addEventListener('click', () => {
+                hudAlertBanner.classList.add('hidden');
+            });
+        }
+
+        function activateStreamView() {
+            welcomeBriefing.classList.add('hidden');
+            messageStream.classList.remove('hidden');
+        }
+
+        function formatNexusMarkdown(rawText, showCursor = false) {
+            const textWithCursor = showCursor ? `${rawText}▌` : rawText;
+            try {
+                if (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
+                    const parsed = marked.parse(textWithCursor, { breaks: true, gfm: true });
+                    return DOMPurify.sanitize(parsed);
+                }
+            } catch (e) {
+                console.warn('Markdown parse fallback:', e);
+            }
+            const escaped = textWithCursor
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\n/g, '<br>');
+            return `<p>${escaped}</p>`;
+        }
+
+        function appendUserMessage(promptText) {
+            activateStreamView();
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex flex-col items-end w-full';
+
+            const label = document.createElement('span');
+            label.className = 'font-mono text-[10px] tracking-[0.22em] text-white/65 uppercase mb-1 px-1';
+            label.textContent = 'OPERATOR DIRECTIVE';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'max-w-[88%] sm:max-w-[75%] bg-crimsonDeep/90 border border-white/50 chamfer-sm px-4 py-2.5 text-sm sm:text-base font-bold text-white shadow-[0_0_16px_rgba(255,30,39,0.28)] break-words';
+            bubble.textContent = promptText;
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(bubble);
+            messageStream.appendChild(wrapper);
+            chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+
+            scheduleAutoPurge(wrapper, 50000);
+        }
+
+        function scheduleAutoPurge(element, delayMs = 50000, onCleanup = null) {
+            setTimeout(() => {
+                if (typeof onCleanup === 'function') {
+                    onCleanup();
+                }
+                if (!element || !element.parentNode) return;
+                element.classList.add('holo-dissipate');
+                setTimeout(() => {
+                    if (element.parentNode) {
+                        element.remove();
+                    }
+                    if (messageStream && messageStream.children.length === 0) {
+                        messageStream.classList.add('hidden');
+                        if (welcomeBriefing) welcomeBriefing.classList.remove('hidden');
+                    }
+                }, 850);
+            }, delayMs);
+        }
+
+        // Generate 3 topic-related holographic images via Gemini Image API (with timeout & caching)
+        const hologramImageCache = new Map();
+        async function fetchTopicHologramImages(topicPrompt, responseText) {
+            const cacheKey = topicPrompt.toLowerCase().trim().slice(0, 80);
+            if (hologramImageCache.has(cacheKey)) {
+                return hologramImageCache.get(cacheKey);
+            }
+
+            const cleanTopic = topicPrompt.replace(/[^\w\s-]/g, ' ').trim().slice(0, 90) || 'futuristic defence system';
+            const contextSnippet = stripMarkdownForSpeech(responseText).slice(0, 110);
+
+            const slideAngles = [
+                `Holographic crimson red, electric cyan blue, and luminous stark white futuristic technical visualization of ${cleanTopic} (${contextSnippet}), glowing wireframe telemetry, dark obsidian background, high-tech HUD aesthetic`,
+                `Sleek futuristic holographic blueprint and close-up structural diagram representing ${cleanTopic}, glowing neon scarlet, blue, and white light filaments on pitch black background`,
+                `Dynamic futuristic 3D holographic projection of ${cleanTopic} in action, glowing red, blue, and white energy particles, sci-fi defence command interface style, dark background`
+            ];
+
+            const generateSingleImage = async (promptText) => {
+                const payload = {
+                    contents: [{ parts: [{ text: promptText }] }],
+                    generationConfig: {
+                        responseModalities: ['TEXT', 'IMAGE']
+                    }
+                };
+                const delays = [800, 1600];
+                for (let attempt = 0; attempt <= delays.length; attempt++) {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 9000);
+                    try {
+                        const res = await fetch(imageApiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload),
+                            signal: controller.signal
+                        });
+                        clearTimeout(timeoutId);
+                        if (!res.ok) throw new Error(`Image HTTP ${res.status}`);
+                        const data = await res.json();
+                        const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                        if (part?.inlineData?.data) {
+                            const mime = part.inlineData.mimeType || 'image/png';
+                            return `data:${mime};base64,${part.inlineData.data}`;
+                        }
+                        return null;
+                    } catch (err) {
+                        clearTimeout(timeoutId);
+                        if (attempt === delays.length) return null;
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    }
+                }
+                return null;
+            };
+
+            const results = await Promise.all(slideAngles.map(p => generateSingleImage(p)));
+            const valid = results.filter(Boolean);
+            if (valid.length > 0) {
+                hologramImageCache.set(cacheKey, valid);
+            }
+            return valid;
+        }
+
+        function streamNexusResponse(fullText, topicPrompt = '') {
+            return new Promise((resolve) => {
+                activateStreamView();
+
+                const cleanOutputText = fullText.trim();
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-start w-full output-materialize-anim';
+
+                const headerBar = document.createElement('div');
+                headerBar.className = 'w-full flex items-center justify-between mb-1.5 px-1';
+
+                const label = document.createElement('span');
+                label.className = 'font-display text-[10px] sm:text-xs font-bold tracking-[0.25em] text-jarvisGlow uppercase drop-shadow-[0_0_8px_#FF1E27]';
+                label.textContent = 'NEXUS // CORE PROJECTION + VISUAL HOLOGRAM [TTL: 50S]';
+
+                const replayBtn = document.createElement('button');
+                replayBtn.type = 'button';
+                replayBtn.className = 'font-mono text-[10px] tracking-widest text-white/80 hover:text-white border border-jarvisRed/60 hover:border-white px-2 py-0.5 chamfer-sm bg-obsidian/80 transition-all cursor-pointer uppercase';
+                replayBtn.textContent = '[SPEAK]';
+                replayBtn.addEventListener('click', () => speakNexusOutput(cleanOutputText, true));
+
+                headerBar.appendChild(label);
+                headerBar.appendChild(replayBtn);
+
+                // Split Row: Left = Text Output Projection, Right = Animated Hologram Image Slideshow
+                const splitRow = document.createElement('div');
+                splitRow.className = 'w-full flex flex-col lg:flex-row items-stretch gap-3.5';
+
+                const box = document.createElement('div');
+                box.className = 'flex-1 min-w-0 flashy-output-box border-2 chamfer-md px-5 sm:px-6 py-4 sm:py-5 text-base sm:text-lg font-extrabold text-white flashy-output-text holo-sweep break-words relative overflow-hidden leading-relaxed';
+
+                // Holographic Laser Sweep Scanline across output on entrance
+                const outputScanSweep = document.createElement('div');
+                outputScanSweep.className = 'output-scanline-sweep';
+                box.appendChild(outputScanSweep);
+
+                // Animated Corner Registration Brackets on Output Card
+                const cornerBrackets = document.createElement('div');
+                cornerBrackets.className = 'pointer-events-none';
+                cornerBrackets.innerHTML = `
+                    <span class="absolute top-1.5 right-1.5 w-3 h-3 border-t-2 border-r-2 border-cyberCyan"></span>
+                    <span class="absolute bottom-1.5 right-1.5 w-3 h-3 border-b-2 border-r-2 border-white"></span>
+                `;
+                box.appendChild(cornerBrackets);
+
+                // Left luminous flowing energy accent bar
+                const energyAccent = document.createElement('div');
+                energyAccent.className = 'absolute left-0 top-0 bottom-0 w-1.5 energy-edge-animated shadow-[0_0_16px_#38BDF8]';
+                box.appendChild(energyAccent);
+
+                const contentHost = document.createElement('div');
+                contentHost.className = 'pl-2 space-y-2 font-extrabold [&_p]:font-extrabold [&_li]:font-extrabold [&_span]:font-extrabold [&_pre]:bg-obsidian/90 [&_pre]:border [&_pre]:border-jarvisRed/60 [&_pre]:p-3 [&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:text-xs sm:[&_pre]:text-sm [&_pre]:font-mono [&_code]:font-mono [&_code]:text-jarvisGlow [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5';
+                box.appendChild(contentHost);
+
+                // Right Side: Holographic Topic Image Slideshow Deck
+                const holoDeck = document.createElement('div');
+                holoDeck.className = 'w-full lg:w-72 xl:w-80 shrink-0 min-h-[195px] sm:min-h-[215px] bg-obsidian/90 border-2 border-jarvisRed/80 chamfer-md relative overflow-hidden flex flex-col justify-between shadow-[0_0_26px_rgba(255,30,39,0.45)]';
+
+                // Holographic Corner Brackets & Scanline Beam
+                holoDeck.innerHTML = `
+                    <div class="absolute top-1.5 left-1.5 w-3.5 h-3.5 border-t-2 border-l-2 border-white z-20 pointer-events-none"></div>
+                    <div class="absolute top-1.5 right-1.5 w-3.5 h-3.5 border-t-2 border-r-2 border-jarvisRed z-20 pointer-events-none"></div>
+                    <div class="absolute bottom-1.5 left-1.5 w-3.5 h-3.5 border-b-2 border-l-2 border-jarvisRed z-20 pointer-events-none"></div>
+                    <div class="absolute bottom-1.5 right-1.5 w-3.5 h-3.5 border-b-2 border-r-2 border-white z-20 pointer-events-none"></div>
+                    <div class="holo-projector-beam z-20"></div>
+                `;
+
+                // Top Hologram Telemetry Strip
+                const deckHeader = document.createElement('div');
+                deckHeader.className = 'relative z-20 px-3 py-1.5 bg-crimsonDeep/85 border-b border-jarvisRed/45 flex items-center justify-between font-mono text-[10px] tracking-widest uppercase';
+                const deckTitle = document.createElement('span');
+                deckTitle.className = 'text-white font-bold';
+                deckTitle.textContent = 'HOLO-VISUAL FEED';
+                const deckCounter = document.createElement('span');
+                deckCounter.className = 'text-jarvisGlow font-bold';
+                deckCounter.textContent = 'SYNTHESIZING...';
+                deckHeader.appendChild(deckTitle);
+                deckHeader.appendChild(deckCounter);
+
+                // Image Viewport Stage
+                const deckStage = document.createElement('div');
+                deckStage.className = 'relative flex-1 w-full h-full min-h-[155px] flex items-center justify-center overflow-hidden bg-crimsonDeep/40';
+
+                // Holographic Loading Spinner Overlay
+                const deckLoader = document.createElement('div');
+                deckLoader.className = 'flex flex-col items-center justify-center gap-2 p-4 text-center z-10';
+                deckLoader.innerHTML = `
+                    <div class="w-10 h-10 rounded-full border-2 border-jarvisRed border-t-white animate-spin shadow-[0_0_15px_#FF1E27]"></div>
+                    <div class="font-mono text-[10px] tracking-[0.2em] text-white/85 uppercase animate-pulse">PROJECTING TOPIC HOLOGRAMS...</div>
+                `;
+                deckStage.appendChild(deckLoader);
+
+                // Bottom Slideshow Indicator Dots & Next Button
+                const deckFooter = document.createElement('div');
+                deckFooter.className = 'relative z-20 px-3 py-1.5 bg-obsidian/90 border-t border-jarvisRed/40 flex items-center justify-between';
+                const dotsHost = document.createElement('div');
+                dotsHost.className = 'flex items-center gap-1.5';
+                const nextSlideBtn = document.createElement('button');
+                nextSlideBtn.type = 'button';
+                nextSlideBtn.className = 'hidden font-mono text-[9px] font-bold tracking-widest text-white hover:text-jarvisGlow uppercase cursor-pointer';
+                nextSlideBtn.textContent = '[NEXT >>]';
+                deckFooter.appendChild(dotsHost);
+                deckFooter.appendChild(nextSlideBtn);
+
+                holoDeck.appendChild(deckHeader);
+                holoDeck.appendChild(deckStage);
+                holoDeck.appendChild(deckFooter);
+
+                splitRow.appendChild(box);
+                splitRow.appendChild(holoDeck);
+
+                wrapper.appendChild(headerBar);
+                wrapper.appendChild(splitRow);
+                messageStream.appendChild(wrapper);
+
+                // Manage slideshow interval lifecycle and cleanup on 50s auto-purge
+                let slideshowInterval = null;
+                scheduleAutoPurge(wrapper, 50000, () => {
+                    if (slideshowInterval) {
+                        clearInterval(slideshowInterval);
+                        slideshowInterval = null;
+                    }
+                });
+
+                // Asynchronously fetch and animate topic-related hologram images on the side
+                fetchTopicHologramImages(topicPrompt, cleanOutputText).then((imageUrls) => {
+                    if (!wrapper.parentNode) return;
+
+                    if (!imageUrls || imageUrls.length === 0) {
+                        deckCounter.textContent = 'OFFLINE';
+                        deckLoader.innerHTML = `<div class="font-mono text-[10px] tracking-widest text-jarvisGlow uppercase">VISUAL FEED UNAVAILABLE</div>`;
+                        return;
+                    }
+
+                    deckLoader.remove();
+                    let activeSlide = 0;
+
+                    const imgEl = document.createElement('img');
+                    imgEl.alt = `Holographic visual for ${topicPrompt}`;
+                    imgEl.className = 'w-full h-full max-h-[210px] object-cover mix-blend-screen opacity-95 select-none';
+                    deckStage.appendChild(imgEl);
+
+                    // Holographic crimson/blue/white tint overlay for cohesive HUD look
+                    const tintOverlay = document.createElement('div');
+                    tintOverlay.className = 'absolute inset-0 bg-gradient-to-tr from-jarvisRed/25 via-cyberCyan/10 to-white/10 pointer-events-none';
+                    deckStage.appendChild(tintOverlay);
+
+                    const dotEls = imageUrls.map((_, idx) => {
+                        const dot = document.createElement('button');
+                        dot.type = 'button';
+                        dot.className = 'h-1.5 rounded-full transition-all duration-300 cursor-pointer ' + (idx === 0 ? 'w-5 bg-white shadow-[0_0_8px_#FFFFFF]' : 'w-2 bg-jarvisRed/60');
+                        dot.addEventListener('click', () => showSlide(idx));
+                        dotsHost.appendChild(dot);
+                        return dot;
+                    });
+
+                    function showSlide(index) {
+                        activeSlide = (index + imageUrls.length) % imageUrls.length;
+                        deckCounter.textContent = `SLIDE 0${activeSlide + 1} / 0${imageUrls.length}`;
+
+                        // Restart holographic flicker-in animation
+                        imgEl.classList.remove('holo-slide-active');
+                        void imgEl.offsetWidth;
+                        imgEl.src = imageUrls[activeSlide];
+                        imgEl.classList.add('holo-slide-active');
+
+                        dotEls.forEach((d, idx) => {
+                            if (idx === activeSlide) {
+                                d.className = 'h-1.5 w-5 rounded-full bg-white shadow-[0_0_8px_#FFFFFF] transition-all duration-300 cursor-pointer';
+                            } else {
+                                d.className = 'h-1.5 w-2 rounded-full bg-jarvisRed/60 hover:bg-jarvisGlow transition-all duration-300 cursor-pointer';
+                            }
+                        });
+                    }
+
+                    if (imageUrls.length > 1) {
+                        nextSlideBtn.classList.remove('hidden');
+                        nextSlideBtn.addEventListener('click', () => showSlide(activeSlide + 1));
+                        slideshowInterval = setInterval(() => {
+                            if (!wrapper.parentNode) {
+                                clearInterval(slideshowInterval);
+                                return;
+                            }
+                            showSlide(activeSlide + 1);
+                        }, 3600);
+                    }
+
+                    showSlide(0);
+                });
+
+                // Synchronized live voice readout + procedural reveal
+                let currentIndex = 0;
+                const totalLen = cleanOutputText.length;
+                let revealTimer = null;
+
+                const finishReveal = () => {
+                    if (revealTimer) {
+                        clearInterval(revealTimer);
+                        revealTimer = null;
+                    }
+                    contentHost.innerHTML = formatNexusMarkdown(cleanOutputText, false);
+                    chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+                    resolve();
+                };
+
+                const startFallbackTimer = () => {
+                    if (revealTimer) return;
+                    const stepSize = totalLen > 240 ? 3 : 1;
+                    const intervalMs = 36;
+                    revealTimer = setInterval(() => {
+                        currentIndex = Math.min(currentIndex + stepSize, totalLen);
+                        const slice = cleanOutputText.slice(0, currentIndex);
+                        const isDone = currentIndex >= totalLen;
+                        contentHost.innerHTML = formatNexusMarkdown(slice, !isDone);
+                        chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+                        if (isDone) finishReveal();
+                    }, intervalMs);
+                };
+
+                if ('speechSynthesis' in window && voiceEnabled) {
+                    try {
+                        window.speechSynthesis.cancel();
+                        const cleanSpeech = stripMarkdownForSpeech(cleanOutputText);
+                        if (cleanSpeech) {
+                            const utterance = new SpeechSynthesisUtterance(cleanSpeech);
+                            const chosenVoice = getSelectedNexusVoice();
+                            if (chosenVoice) utterance.voice = chosenVoice;
+                            utterance.rate = 1.04;
+                            utterance.pitch = 0.95;
+
+                            let speechStarted = false;
+                            let boundaryTriggered = false;
+
+                            utterance.onstart = () => {
+                                speechStarted = true;
+                                isSpeaking = true;
+                                updateReactorState();
+                                // Start smooth progression synced to speech duration
+                                const estimatedMs = Math.max(1200, cleanSpeech.length * 55);
+                                const tickMs = 30;
+                                const step = Math.max(1, Math.ceil(totalLen / (estimatedMs / tickMs)));
+                                revealTimer = setInterval(() => {
+                                    if (boundaryTriggered) return;
+                                    currentIndex = Math.min(currentIndex + step, totalLen - 1);
+                                    contentHost.innerHTML = formatNexusMarkdown(cleanOutputText.slice(0, currentIndex), true);
+                                    chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+                                }, tickMs);
+                            };
+
+                            utterance.onboundary = (event) => {
+                                if (typeof event.charIndex === 'number') {
+                                    boundaryTriggered = true;
+                                    const ratio = Math.min(1, (event.charIndex + (event.charLength || 6)) / Math.max(1, cleanSpeech.length));
+                                    currentIndex = Math.max(currentIndex, Math.min(totalLen, Math.ceil(ratio * totalLen)));
+                                    contentHost.innerHTML = formatNexusMarkdown(cleanOutputText.slice(0, currentIndex), currentIndex < totalLen);
+                                    chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+                                }
+                            };
+
+                            utterance.onend = () => {
+                                isSpeaking = false;
+                                updateReactorState();
+                                finishReveal();
+                            };
+
+                            utterance.onerror = () => {
+                                isSpeaking = false;
+                                updateReactorState();
+                                startFallbackTimer();
+                            };
+
+                            window.speechSynthesis.speak(utterance);
+
+                            // Safety guard if browser blocks autoplay speech without firing onstart
+                            setTimeout(() => {
+                                if (!speechStarted) startFallbackTimer();
+                            }, 350);
+                        } else {
+                            startFallbackTimer();
+                        }
+                    } catch (err) {
+                        startFallbackTimer();
+                    }
+                } else {
+                    startFallbackTimer();
+                }
+
+                // Special Holographic Cartographic Matrix of India (SVG Vector Hologram)
+                if (/\b(map\s+of\s+india|india\s+map|showcase.*india|show.*india)\b/i.test(topicPrompt)) {
+                    deckTitle.textContent = 'GEO-HOLOGRAM // INDIA';
+                    deckCounter.textContent = 'SECTOR: BHARAT';
+                    if (deckLoader.parentNode) deckLoader.remove();
+
+                    const mapContainer = document.createElement('div');
+                    mapContainer.className = 'w-full h-full min-h-[210px] p-2.5 flex flex-col items-center justify-center relative holo-slide-active select-none';
+                    mapContainer.innerHTML = `
+                        <svg viewBox="0 0 260 280" class="w-full h-full max-h-[205px] drop-shadow-[0_0_12px_rgba(255,30,39,0.85)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Latitude / Longitude Hologram Grid -->
+                            <g stroke="#FF1E27" stroke-opacity="0.25" stroke-width="0.6" stroke-dasharray="3 3">
+                                <line x1="20" y1="55" x2="240" y2="55" />
+                                <line x1="20" y1="115" x2="240" y2="115" />
+                                <line x1="20" y1="175" x2="240" y2="175" />
+                                <line x1="20" y1="235" x2="240" y2="235" />
+                                <line x1="75" y1="10" x2="75" y2="270" />
+                                <line x1="130" y1="10" x2="130" y2="270" />
+                                <line x1="185" y1="10" x2="185" y2="270" />
+                            </g>
+
+                            <!-- Stylized Holographic Outline of India -->
+                            <path d="M98 14 L114 18 L122 28 L116 40 L124 52 L118 64 L132 74 L152 80 L166 78 L176 84 L196 76 L216 70 L232 76 L226 92 L214 96 L210 112 L202 110 L198 94 L182 94 L172 106 L176 122 L162 138 L148 156 L132 178 L118 206 L108 234 L100 256 L92 242 L84 214 L74 182 L68 154 L62 134 L42 132 L32 120 L48 112 L56 104 L52 92 L68 78 L80 62 L84 44 L90 28 Z"
+                                  fill="rgba(255, 30, 39, 0.18)"
+                                  stroke="#FFFFFF"
+                                  stroke-width="1.8"
+                                  stroke-linejoin="round" />
+                            <path d="M98 14 L114 18 L122 28 L116 40 L124 52 L118 64 L132 74 L152 80 L166 78 L176 84 L196 76 L216 70 L232 76 L226 92 L214 96 L210 112 L202 110 L198 94 L182 94 L172 106 L176 122 L162 138 L148 156 L132 178 L118 206 L108 234 L100 256 L92 242 L84 214 L74 182 L68 154 L62 134 L42 132 L32 120 L48 112 L56 104 L52 92 L68 78 L80 62 L84 44 L90 28 Z"
+                                  stroke="#FF1E27"
+                                  stroke-width="3.6"
+                                  stroke-opacity="0.45"
+                                  stroke-linejoin="round" />
+
+                            <!-- Andaman & Nicobar + Lakshadweep Island Nodes -->
+                            <circle cx="196" cy="204" r="2" fill="#FFFFFF" />
+                            <circle cx="198" cy="216" r="2" fill="#FF4D5A" />
+                            <circle cx="201" cy="228" r="1.8" fill="#FFFFFF" />
+                            <circle cx="66" cy="224" r="1.8" fill="#FFFFFF" />
+                            <circle cx="69" cy="233" r="1.5" fill="#FF4D5A" />
+
+                            <!-- Neural Telemetry Links Between Key Cities -->
+                            <g stroke="#FF4D5A" stroke-width="0.9" stroke-dasharray="2 2">
+                                <line x1="96" y1="68" x2="118" y2="82" />
+                                <line x1="118" y1="82" x2="168" y2="112" />
+                                <line x1="96" y1="68" x2="66" y2="148" />
+                                <line x1="66" y1="148" x2="96" y2="206" />
+                                <line x1="96" y1="206" x2="114" y2="210" />
+                            </g>
+
+                            <!-- Major Strategic Telemetry Nodes -->
+                            <!-- New Delhi -->
+                            <circle cx="96" cy="68" r="4.5" fill="#FF1E27" fill-opacity="0.5" />
+                            <circle cx="96" cy="68" r="2.3" fill="#FFFFFF" />
+                            <text x="103" y="66" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="7" font-weight="bold">NEW DELHI</text>
+
+                            <!-- Lucknow -->
+                            <circle cx="118" cy="82" r="2.2" fill="#FF4D5A" />
+                            <text x="124" y="81" fill="#FF4D5A" font-family="JetBrains Mono, monospace" font-size="6.5">LUCKNOW</text>
+
+                            <!-- Kolkata -->
+                            <circle cx="168" cy="112" r="2.2" fill="#FFFFFF" />
+                            <text x="173" y="114" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="6.5">KOLKATA</text>
+
+                            <!-- Mumbai -->
+                            <circle cx="66" cy="148" r="2.4" fill="#FFFFFF" />
+                            <text x="24" y="151" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="6.5">MUMBAI</text>
+
+                            <!-- Bengaluru -->
+                            <circle cx="96" cy="206" r="2.2" fill="#FF4D5A" />
+                            <text x="44" y="208" fill="#FF4D5A" font-family="JetBrains Mono, monospace" font-size="6.5">BENGALURU</text>
+
+                            <!-- Chennai -->
+                            <circle cx="114" cy="210" r="2.2" fill="#FFFFFF" />
+                            <text x="120" y="213" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="6.5">CHENNAI</text>
+                        </svg>
+                    `;
+                    deckStage.appendChild(mapContainer);
+                }
+            });
+        }
+
+        // ==========================================
+        // 6. GEMINI EXECUTION & DIRECTIVE ROUTING
+        // ==========================================
+        async function queryNexusGemini(userPrompt) {
+            const normalized = userPrompt.toLowerCase().trim();
+
+            // 1. Check Custom Developer Shortcut Overrides first
+            for (const rule of devShortcutRules) {
+                const trig = rule.trigger.toLowerCase().trim();
+                if (trig && (normalized === trig || normalized.includes(trig))) {
+                    return rule.response;
+                }
+            }
+
+            // 2. Built-in Principal Knowledge Override
+            if (/principal/.test(normalized) && /(gd\s*memorial|g\.d\.\s*memorial)/i.test(normalized)) {
+                return "The Principal of GD Memorial School is **MR ABHISHEK SHUKLA**.";
+            }
+
+            // 3. Query Gemini API with Exponential Backoff
+            conversationHistory.push({
+                role: "user",
+                parts: [{ text: userPrompt }]
+            });
+
+            if (conversationHistory.length > 12) {
+                conversationHistory = conversationHistory.slice(-12);
+            }
+
+            const payload = {
+                contents: conversationHistory,
+                systemInstruction: {
+                    parts: [{ text: SYSTEM_INSTRUCTION }]
+                },
+                generationConfig: {
+                    temperature: 0.65,
+                    maxOutputTokens: 1024
+                }
+            };
+
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (!replyText) {
+                        throw new Error("Empty neural response from NEXUS core.");
+                    }
+
+                    conversationHistory.push({
+                        role: "model",
+                        parts: [{ text: replyText }]
+                    });
+
+                    return replyText;
+                } catch (err) {
+                    if (attempt === delays.length) {
+                        conversationHistory.pop();
+                        throw err;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                }
+            }
+        }
+
+        // Offline / Local Neural Fallback so NEXUS always delivers an instant HTML output
+        function generateLocalFallbackResponse(userPrompt) {
+            const p = userPrompt.toLowerCase().trim();
+            if (/\b(map\s+of\s+india|india\s+map|showcase.*india|show.*india)\b/i.test(p)) {
+                return "Displaying the **Holographic Cartographic Matrix of India** with strategic neural telemetry nodes across **New Delhi, Lucknow, Mumbai, Kolkata, Bengaluru, and Chennai**.";
+            }
+            if (/principal/.test(p) && /(gd\s*memorial|g\.d\.\s*memorial)/i.test(p)) {
+                return "The Principal of GD Memorial School is **MR ABHISHEK SHUKLA**.";
+            }
+            if (/\b(hi|hello|hey|status|online)\b/i.test(p)) {
+                return "**NEXUS ONLINE.** All holographic projection modules, vocal synthesis, and neural override matrices are operating at **100% capacity**.";
+            }
+            if (/\b(time|date)\b/i.test(p)) {
+                return `Current system telemetry timestamp: **${new Date().toLocaleString()}**.`;
+            }
+            return `**DIRECTIVE PROCESSED:** "${userPrompt}" — Holographic neural matrix executed your command locally with full visual telemetry active.`;
+        }
+
+        async function handleDirectiveSubmit(e) {
+            if (e) e.preventDefault();
+            if (isProcessing) return;
+
+            if (isMicListening || micKeepAliveActive) {
+                micKeepAliveActive = false;
+                if (speechRecognition) {
+                    try { speechRecognition.stop(); } catch (err) {}
+                }
+                setMicListeningUI(false);
+            }
+
+            const promptText = commandInput.value.trim();
+            if (!promptText) return;
+
+            commandInput.value = '';
+            commandInput.style.height = 'auto';
+            hudAlertBanner.classList.add('hidden');
+
+            appendUserMessage(promptText);
+            setProcessingState(true);
+
+            try {
+                let reply;
+                try {
+                    reply = await queryNexusGemini(promptText);
+                } catch (apiErr) {
+                    reply = generateLocalFallbackResponse(promptText);
+                }
+                await streamNexusResponse(reply, promptText);
+            } catch (error) {
+                showHudAlert("NEURAL LINK INTERRUPTED. RETRY DIRECTIVE.");
+            } finally {
+                setProcessingState(false);
+                commandInput.focus();
+            }
+        }
+
+        if (commandForm) {
+            commandForm.addEventListener('submit', handleDirectiveSubmit);
+        }
+
+        if (commandInput) {
+            commandInput.addEventListener('input', function () {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 144) + 'px';
+            });
+
+            commandInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleDirectiveSubmit();
+                }
+            });
+        }
+
+        // ==========================================
+        // 7. PLANETARY EARTH HOLOGRAM STARTUP CUTSCENE
+        // ==========================================
+        function startPlanetaryHologramCutscene() {
+            const overlay = document.getElementById('introCutsceneOverlay');
+            const canvas = document.getElementById('introCutsceneCanvas');
+            const telemetryText = document.getElementById('cutsceneTelemetryText');
+            const skipBtn = document.getElementById('skipIntroBtn');
+            const mainConsole = document.getElementById('mainNexusConsole');
+
+            if (!overlay || !canvas || !mainConsole) return;
+
+            const ctx = canvas.getContext('2d');
+            let animFrameId = null;
+            let finished = false;
+            const startTime = performance.now();
+            const totalDuration = 4200; // 4.2s cutscene
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // Generate 3D points on a sphere representing Earth's continental clusters & telemetry nodes (optimized count)
+            const globeNodes = [];
+            for (let i = 0; i < 165; i++) {
+                const u = Math.random();
+                const v = Math.random();
+                const theta = u * 2.0 * Math.PI;
+                const phi = Math.acos(2.0 * v - 1.0);
+                // Cluster nodes toward realistic continental bands
+                const continentBias = Math.sin(theta * 2.5) * Math.cos(phi * 2.0);
+                if (continentBias > -0.25) {
+                    globeNodes.push({
+                        theta,
+                        phi,
+                        colorType: Math.random() > 0.72 ? 'white' : (Math.random() > 0.55 ? 'blue' : 'red'),
+                        size: Math.random() > 0.8 ? 2.6 : 1.5
+                    });
+                }
+            }
+
+            // Warp star particles for the final jump into the startup menu
+            const warpParticles = Array.from({ length: 70 }, () => ({
+                angle: Math.random() * Math.PI * 2,
+                dist: 20 + Math.random() * 240,
+                speed: 4 + Math.random() * 9,
+                tone: Math.random() > 0.65 ? 'white' : (Math.random() > 0.5 ? 'blue' : 'red')
+            }));
+
+            function completeCutscene() {
+                if (finished) return;
+                finished = true;
+                if (animFrameId) cancelAnimationFrame(animFrameId);
+                window.removeEventListener('resize', resizeCanvas);
+
+                mainConsole.classList.remove('scale-[0.15]', 'opacity-0');
+                mainConsole.classList.add('scale-100', 'opacity-100');
+
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    if (overlay.parentNode) overlay.remove();
+                    if (commandInput) commandInput.focus();
+                }, 700);
+            }
+
+            if (skipBtn) {
+                skipBtn.addEventListener('click', completeCutscene);
+            }
+
+            function renderFrame(now) {
+                if (finished) return;
+                const elapsed = Math.max(0, now - startTime);
+                const progress = Math.min(1, elapsed / totalDuration);
+
+                if (canvas.width <= 0 || canvas.height <= 0) {
+                    resizeCanvas();
+                }
+                const w = Math.max(1, canvas.width || window.innerWidth || 800);
+                const h = Math.max(1, canvas.height || window.innerHeight || 600);
+                const cx = w / 2;
+                const cy = h / 2;
+
+                ctx.fillStyle = 'rgba(7, 1, 3, 0.34)';
+                ctx.fillRect(0, 0, w, h);
+
+                // Phase 1 (0 -> 0.68): Expanding Holographic Earth
+                // Phase 2 (0.68 -> 1.0): Hyperspace Jump into NEXUS Menu
+                const isJumpPhase = progress >= 0.68;
+                const expandProgress = Math.min(1, progress / 0.68);
+                const jumpProgress = isJumpPhase ? (progress - 0.68) / 0.32 : 0;
+
+                if (telemetryText) {
+                    if (progress < 0.35) {
+                        telemetryText.textContent = '[01] PROJECTING GLOBAL HOLOGRAM & ORBITAL GRID...';
+                    } else if (progress < 0.68) {
+                        telemetryText.textContent = '[02] EXPANDING PLANETARY TELEMETRY SPHERE...';
+                    } else {
+                        telemetryText.textContent = '[03] ENGAGING NEURAL CONSOLE JUMP...';
+                    }
+                }
+
+                const baseRadius = Math.max(24, Math.min(w, h) * 0.16);
+                const currentRadius = baseRadius * (1 + Math.pow(expandProgress, 1.5) * 1.65) * (1 + Math.pow(jumpProgress, 2.2) * 5.5);
+                if (!Number.isFinite(currentRadius) || currentRadius <= 0) {
+                    animFrameId = requestAnimationFrame(renderFrame);
+                    return;
+                }
+                const rotY = elapsed * 0.0014;
+                const tiltX = 0.28;
+
+                // Radial holographic core aura
+                const auraGrad = ctx.createRadialGradient(cx, cy, currentRadius * 0.1, cx, cy, currentRadius * 1.45);
+                auraGrad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+                auraGrad.addColorStop(0.35, 'rgba(56, 189, 248, 0.18)');
+                auraGrad.addColorStop(0.65, 'rgba(255, 30, 39, 0.24)');
+                auraGrad.addColorStop(1, 'rgba(7, 1, 3, 0)');
+                ctx.fillStyle = auraGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, currentRadius * 1.45, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Outer Planetary Boundary Sphere
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, currentRadius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Latitude Parallels
+                for (let lat = -60; lat <= 60; lat += 30) {
+                    const latRad = (lat * Math.PI) / 180;
+                    const rLat = Math.cos(latRad) * currentRadius;
+                    const yOffset = Math.sin(latRad) * currentRadius * Math.cos(tiltX);
+                    ctx.strokeStyle = lat === 0 ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 30, 39, 0.42)';
+                    ctx.lineWidth = lat === 0 ? 1.5 : 0.9;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy + yOffset, rLat, Math.max(2, rLat * 0.28), 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Rotating Longitude Meridians
+                for (let m = 0; m < 8; m++) {
+                    const angle = rotY + (m * Math.PI) / 8;
+                    const rx = Math.abs(Math.cos(angle)) * currentRadius;
+                    ctx.strokeStyle = m % 2 === 0 ? 'rgba(255, 77, 90, 0.5)' : 'rgba(255, 255, 255, 0.28)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, Math.max(1.5, rx), currentRadius, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Tilted Orbital Data Rings around Earth
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(-0.34);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+                ctx.lineWidth = 1.6;
+                ctx.setLineDash([18, 10, 4, 10]);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, currentRadius * 1.48, currentRadius * 0.36, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // Continental Hologram Nodes on Sphere Surface
+                for (const node of globeNodes) {
+                    const t = node.theta + rotY;
+                    const sinPhi = Math.sin(node.phi);
+                    const x3d = currentRadius * sinPhi * Math.cos(t);
+                    const y3d = currentRadius * Math.cos(node.phi);
+                    const z3d = currentRadius * sinPhi * Math.sin(t);
+
+                    if (z3d > -currentRadius * 0.15) {
+                        const sx = cx + x3d;
+                        const sy = cy + y3d * Math.cos(tiltX) - z3d * Math.sin(tiltX);
+                        ctx.fillStyle = node.colorType === 'white' ? '#FFFFFF' : (node.colorType === 'blue' ? '#38BDF8' : '#FF1E27');
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, node.size * (1 + expandProgress * 0.4), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Hyperspace Jump Streaks into Startup Menu
+                if (isJumpPhase) {
+                    for (const p of warpParticles) {
+                        p.dist += p.speed * (1 + jumpProgress * 14);
+                        const x1 = cx + Math.cos(p.angle) * p.dist;
+                        const y1 = cy + Math.sin(p.angle) * p.dist;
+                        const x2 = cx + Math.cos(p.angle) * (p.dist + 28 * jumpProgress);
+                        const y2 = cy + Math.sin(p.angle) * (p.dist + 28 * jumpProgress);
+
+                        ctx.strokeStyle = p.tone === 'white' ? 'rgba(255, 255, 255, 0.9)' : (p.tone === 'blue' ? 'rgba(56, 189, 248, 0.9)' : 'rgba(255, 30, 39, 0.9)');
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+                    }
+                }
+
+                if (progress >= 1) {
+                    completeCutscene();
+                } else {
+                    animFrameId = requestAnimationFrame(renderFrame);
+                }
+            }
+
+            animFrameId = requestAnimationFrame(renderFrame);
+        }
+
+        window.addEventListener('load', () => {
+            startPlanetaryHologramCutscene();
+        });
+    </script>
+</body>
+</html>
